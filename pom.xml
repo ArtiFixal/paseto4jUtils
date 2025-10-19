@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>artifixal</groupId>
+    <artifactId>paseto4jUtils</artifactId>
+    <version>0.1</version>
+    <packaging>jar</packaging>
+    <name>paseto4jUtils</name>
+    <description>Utility library providing builder and parser for paseto4j library</description>
+    <organization>
+        <name>ArtiFixal</name>
+    </organization>
+    <licenses>
+        <license>
+            <name>MIT License</name>
+            <url>https://opensource.org/license/MIT</url>
+        </license>
+    </licenses>
+    <url>https://github.com/ArtiFixal/paseto4jUtils</url>
+    <properties>
+        <java.version>25</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>25</maven.compiler.release>
+        <exec.mainClass>artifixal.paseto4jutils.Paseto4jUtils</exec.mainClass>
+    </properties>
+    <dependencies>
+        <dependency>
+            <groupId>io.github.nbaars</groupId>
+            <artifactId>paseto4j-version4</artifactId>
+            <version>2024.3</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.nbaars</groupId>
+            <artifactId>paseto4j-version3</artifactId>
+            <version>2024.3</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.nbaars</groupId>
+            <artifactId>paseto4j-version2</artifactId>
+            <version>2024.3</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.nbaars</groupId>
+            <artifactId>paseto4j-version1</artifactId>
+            <version>2024.3</version>
+        </dependency>
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-core</artifactId>
+            <version>3.0.0</version>
+            <type>jar</type>
+        </dependency>
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>3.0.0</version>
+            <type>jar</type>
+        </dependency>
+    </dependencies>
+</project>
