@@ -6,6 +6,7 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAccessor;
 import java.util.HashMap;
+import java.util.function.Function;
 import org.paseto4j.commons.Purpose;
 import org.paseto4j.commons.Version;
 
@@ -50,162 +51,167 @@ public class ParsedToken {
     }
     
     /**
-     * @return Entity which issued the token.
+     * @return Entity which issued the token, or null if claim is absent.
      */
     public String getIssuer(){
         return get("iss");
     }
     
     /**
-     * @return About who is the token.
+     * @return About who is the token, or null if claim is absent.
      */
     public String getSubject(){
         return get("sub");
     }
     
     /**
-     * @return Recipient or system for who is the token valid.
+     * @return Recipient or system for who is the token valid. Null if claim is absent.
      */
     public String getAudience(){
         return get("aud");
     }
     
     /**
-     * @return String formatted in ISO 8601 format with offget and zone 
-     * if available.
-     * 
-     * @throws java.time.DateTimeException If unable to parse datetime.
+     * @return Expiration formatted as a string, or null if claim is absent.
      */
-    private TemporalAccessor parseDateTime(String dateTime){
-        return DateTimeFormatter.ISO_DATE_TIME.parse(dateTime);
+    public String getExpirationAsString(){
+        return get("exp");
     }
     
     /**
-     * @return After when token is invalid.
+     * @param <T> Returned datetime object type.
+     * @param temporalConsumer Function to consume temporal.
+     * @param formatedDatetime String containing datetime.
+     * 
+     * @return Parsed datetime or null if absent.
      * 
      * @throws java.time.DateTimeException If unable to parse Expiraton claim.
      */
-    public TemporalAccessor getExpiration(){
-        return parseDateTime(get("exp"));
+    private<T> T parseOrNull(Function<TemporalAccessor,T> temporalConsumer,String formatedDatetime){
+        if(formatedDatetime==null||formatedDatetime.isBlank())
+            return null;
+        TemporalAccessor temporal=DateTimeFormatter.ISO_DATE_TIME.parse(formatedDatetime);
+        return temporalConsumer.apply(temporal);
     }
     
     /**
-     * @return After when token is invalid.
+     * @return When the token becomes invalid, or null if claim is absent.
      * 
      * @throws java.time.DateTimeException If unable to parse Expiraton claim 
      * into {@code LocalDateTime}.
      */
     public LocalDateTime getExpirationAsLocalDateTime() {
-        return LocalDateTime.from(getExpiration());
+        return parseOrNull((t)->LocalDateTime.from(t),getExpirationAsString());
     }
     
     /**
-     * @return After when token is invalid.
+     * @return When the token becomes invalid, or null if claim is absent.
      * 
      * @throws java.time.DateTimeException If unable to parse Expiraton claim 
      * into {@code OffsetDateTime} eg datetime have no offset.
      */
     public OffsetDateTime getExpirationAsOffsetDateTime(){
-        return OffsetDateTime.from(getExpiration());
+        return parseOrNull((t)->OffsetDateTime.from(t),getExpirationAsString());
     }
     
     /**
-     * @return After when token is invalid.
+     * @return When the token becomes invalid, or null if claim is absent.
      * 
      * @throws java.time.DateTimeException If unable to parse Expiraton claim 
      * into {@code ZonedDateTime} eg datetime have no time-zone.
      */
     public ZonedDateTime getExpirationAsZonedDateTime(){
-        return ZonedDateTime.from(getExpiration());
+        return parseOrNull((t)->ZonedDateTime.from(t),getExpirationAsString());
     }
     
     /**
-     * @return Earliest time from which token becomes valid.
+     * @return The earliest time from which the token becomes valid, formatted as a string,
+     * or null if claim is absent.
      * 
      * @throws java.time.DateTimeException If unable to parse Not Before claim.
      */
-    public TemporalAccessor getNotBefore(){
-        return parseDateTime(get("nbf"));
+    public String getNotBeforeAsString(){
+        return get("nbf");
     }
     
     /**
-     * @return Earliest time from which token becomes valid.
+     * @return The earliest time from which the token becomes valid, or null if claim is absent.
      * 
      * @throws java.time.DateTimeException If unable to parse Not Before claim 
      * into {@code LocalDateTime}.
      */
     public LocalDateTime getNotBeforeAsLocalDateTime(){
-        return LocalDateTime.from(getNotBefore());
+        return parseOrNull((t)->LocalDateTime.from(t),getNotBeforeAsString());
     }
     
     /**
-     * @return Earliest time from which token becomes valid.
+     * @return The earliest time from which the token becomes valid, or null if claim is absent.
      * 
      * @throws java.time.DateTimeException If unable to parse Not Before claim 
      * into {@code OffsetDateTime} eg datetime have no offset.
      */
     public OffsetDateTime getNotBeforeAsOffsetDateTime(){
-        return OffsetDateTime.from(getNotBefore());
+        return parseOrNull((t)->OffsetDateTime.from(t),getNotBeforeAsString());
     }
     
     /**
-     * @return Earliest time from which token becomes valid.
+     * @return The earliest time from which the token becomes valid, or null if claim is absent.
      * 
      * @throws java.time.DateTimeException If unable to parse Not Before claim 
      * into {@code ZonedDateTime} eg datetime have no time-zone.
      */
     public ZonedDateTime getNotBeforeAsZonedDateTime(){
-        return ZonedDateTime.from(getNotBefore());
+        return parseOrNull((t)->ZonedDateTime.from(t),getNotBeforeAsString());
     }
     
     /**
-     * @return When token was created.
+     * @return When the token was created, or null if claim is absent. Formatted as a sting datetime.
      * 
      * @throws java.time.DateTimeException If unable to parse Issued At claim.
      */
-    public TemporalAccessor getIssuedAt(){
-        return parseDateTime(get("iat"));
+    public String getIssuedAtAsString(){
+        return get("iat");
     }
     
     /**
-     * @return Earliest time from which token becomes valid.
+     * @return When the token was created, or null if claim is absent.
      * 
      * @throws java.time.DateTimeException If unable to parse Not Before claim 
      * into {@code LocalDateTime}.
      */
     public LocalDateTime getIssuedAtAsLocalDateTime(){
-        return LocalDateTime.from(getNotBefore());
+        return parseOrNull((t)->LocalDateTime.from(t),getIssuedAtAsString());
     }
     
     /**
-     * @return Earliest time from which token becomes valid.
+     * @return When the token was created, or null if claim is absent.
      * 
      * @throws java.time.DateTimeException If unable to parse Not Before claim 
      * into {@code OffsetDateTime}.
      */
     public OffsetDateTime getIssuedAtAsOffsetDateTime(){
-        return OffsetDateTime.from(getNotBefore());
+        return parseOrNull((t)->OffsetDateTime.from(t),getIssuedAtAsString());
     }
     
     /**
-     * @return Earliest time from which token becomes valid.
+     * @return When the token was created, or null if claim is absent.
      * 
      * @throws java.time.DateTimeException If unable to parse Not Before claim 
      * into {@code ZonedDateTime}.
      */
     public ZonedDateTime getIssuedAtAsZonedDateTime(){
-        return ZonedDateTime.from(getNotBefore());
+        return parseOrNull((t)->ZonedDateTime.from(t),getIssuedAtAsString());
     }
     
     /**
-     * @return Unique token identifier.
+     * @return Unique token identifier or null if claim is absent.
      */
     public String getTokenID(){
         return get("jti");
     }
     
     /**
-     * @return Key used for signing or encryption.
+     * @return Key used for signing or encryption or null if claim is absent.
      */
     public String getKeyID(){
         return get("kid");
