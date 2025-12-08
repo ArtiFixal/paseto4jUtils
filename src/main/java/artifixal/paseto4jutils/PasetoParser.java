@@ -4,7 +4,6 @@ import java.security.SignatureException;
 import java.util.HashMap;
 import org.paseto4j.commons.Key;
 import org.paseto4j.commons.PasetoException;
-import org.paseto4j.commons.PrivateKey;
 import org.paseto4j.commons.PublicKey;
 import org.paseto4j.commons.Purpose;
 import org.paseto4j.commons.SecretKey;
@@ -104,30 +103,31 @@ public class PasetoParser {
      * @throws SignatureException If token signature is invalid.
      */
     private String getTokenPayload(Version version,String payload,String footer,String implicitAssertion) throws SignatureException{
+        String message=version+"."+purpose+"."+payload;
         switch(version){
             case V1->{
                 if(purpose==Purpose.PURPOSE_LOCAL)
-                    return org.paseto4j.version1.Paseto.decrypt((SecretKey)cryptoKey,payload,footer);
+                    return org.paseto4j.version1.Paseto.decrypt((SecretKey)cryptoKey,message,footer);
                 else
-                    return org.paseto4j.version1.Paseto.parse((PublicKey)cryptoKey,payload,footer);
+                    return org.paseto4j.version1.Paseto.parse((PublicKey)cryptoKey,message,footer);
             }
             case V2->{
                 if(purpose==Purpose.PURPOSE_LOCAL)
-                    return org.paseto4j.version2.Paseto.decrypt((SecretKey)cryptoKey,payload,footer);
+                    return org.paseto4j.version2.Paseto.decrypt((SecretKey)cryptoKey,message,footer);
                 else
-                    return org.paseto4j.version2.Paseto.parse((PublicKey)cryptoKey,payload,footer);
+                    return org.paseto4j.version2.Paseto.parse((PublicKey)cryptoKey,message,footer);
             }
             case V3->{
                 if(purpose==Purpose.PURPOSE_LOCAL)
-                    return org.paseto4j.version3.Paseto.decrypt((SecretKey)cryptoKey,payload,footer,implicitAssertion);
+                    return org.paseto4j.version3.Paseto.decrypt((SecretKey)cryptoKey,message,footer,implicitAssertion);
                 else
-                    return org.paseto4j.version3.Paseto.parse((PublicKey)cryptoKey,payload,footer,implicitAssertion);
+                    return org.paseto4j.version3.Paseto.parse((PublicKey)cryptoKey,message,footer,implicitAssertion);
             }
             case V4->{
                 if(purpose==Purpose.PURPOSE_LOCAL)
-                    return Paseto.decrypt((SecretKey)cryptoKey,payload,footer,implicitAssertion);
+                    return Paseto.decrypt((SecretKey)cryptoKey,message,footer,implicitAssertion);
                 else
-                    return Paseto.parse((PublicKey)cryptoKey,payload,footer,implicitAssertion);
+                    return Paseto.parse((PublicKey)cryptoKey,message,footer,implicitAssertion);
             }
             default->
                 throw new IllegalArgumentException("Unknown PASETO specification version");
